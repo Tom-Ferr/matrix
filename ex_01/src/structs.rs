@@ -1,0 +1,205 @@
+use std::fmt::Display;
+use std::fmt::Formatter;
+
+#[derive(Clone)]
+pub struct Vector<K> {
+    data: Vec::<K>,
+}
+
+impl <K: std::clone::Clone> Vector<K>{
+    fn new() -> Self{
+        Self {
+            data: vec!(),
+        }
+    }
+}
+
+impl<K: std::clone::Clone, const N: usize> From<[K; N]> for Vector<K>{
+    fn from(origin: [K; N]) -> Vector<K>{
+        Self{
+            data: Vec::from(origin),
+        }
+    }
+}
+
+impl <K: std::fmt::Debug> Display for Vector<K>{
+    fn fmt(&self, f: &mut Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(f, "{:?}", self.data)
+    }
+}
+
+impl <K: Clone> Vector<K> {
+    pub fn size(&self) -> usize {
+        self.data.len()
+    }
+
+    pub fn to_matrix(&self, x: usize, y: usize) -> Option<Matrix<K>>{   
+        let len = self.size();
+        
+        if x * y != len{
+            return None;
+        }
+
+        let mut mx: Vec<Vec<K>> = vec!();
+        let mut my: Vec<K> = vec!();
+        
+        for i in 0..len{
+            if i > 0 && i % y == 0 {
+                mx.push(my);
+                my = vec!();
+            }
+            my.push(self.data[i].clone());
+        }
+        mx.push(my.clone());
+        Some(
+            Matrix{
+                data: mx,
+            }
+        )
+    }
+}
+
+impl<K> Vector<K>
+where K: Clone + 
+for<'a> std::ops::AddAssign<&'a K> + 
+for<'a> std::ops::SubAssign<&'a K> +
+for<'a> std::ops::MulAssign<&'a K> + ,
+{
+    pub fn add(&mut self, v: &Vector<K>){
+        let v_size = v.size();
+        if v_size != self.size(){
+            panic!("Vectors are not with the same size")
+        }
+        for i in 0..v_size {
+            self.data[i] += &v.data[i];
+        }
+    }
+
+    pub fn sub(&mut self, v: &Vector<K>){
+        let v_size = v.size();
+        if v_size != self.size(){
+            panic!("Vectors are not with the same size")
+        }
+        for i in 0..v_size {
+            self.data[i] -= &v.data[i];
+        }
+    }
+
+    pub fn scl(&mut self, a: K){
+        for i in 0..self.size() {
+            self.data[i] *= &a;
+        }
+    }
+}
+
+
+
+
+
+pub struct Matrix<K> {
+    data: Vec<Vec::<K>>,
+}
+
+impl <K: std::clone::Clone> Matrix<K>{
+    fn new() -> Self{
+        Self {
+            data: vec!(),
+        }
+    }
+}
+
+impl<K: std::clone::Clone, const X: usize, const Y: usize> From<[[K; Y]; X]> for Matrix<K>{
+    fn from(origin: [[K; Y]; X]) -> Matrix<K>{
+        let mut vec: Vec<Vec<K>> = vec!();
+        for i in 0..X{
+            vec.push(Vec::from(origin[i].clone()));
+        }
+        Self{
+            data: vec,
+        }
+    }
+}
+
+impl <K: std::fmt::Debug> Display for Matrix<K>{
+    fn fmt(&self, f: &mut Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(f, "{:?}", self.data)
+    }
+}
+
+impl <K: std::clone::Clone> Matrix<K> {
+    pub fn shape(&self) -> (usize, usize) {
+        let x = self.data.len();
+        let y = self.data[0].len();
+        (x,y)
+    }
+
+    pub fn is_square(&self) -> bool{
+        let x = self.data.len();
+        let y = self.data[0].len();
+        x == y
+    }
+
+    pub fn to_vector(&self) -> Vector<K>{
+        let mut v: Vec<K> = vec!();
+        for x in &self.data{
+            for y in x{
+                v.push((*y).clone());
+            }
+        }
+        Vector{
+            data: v,
+        }
+    }
+}
+
+impl<K> Matrix<K>
+where K: Clone + 
+for<'a> std::ops::AddAssign<&'a K> + 
+for<'a> std::ops::SubAssign<&'a K> +
+for<'a> std::ops::MulAssign<&'a K> + ,
+{
+    pub fn add(&mut self, m: &Matrix<K>){
+        let m_shape = m.shape();
+        if m_shape != self.shape(){
+            panic!("Matrices are not with the same size")
+        }
+
+        let x = m_shape.0;
+        let y = m_shape.1;
+
+        for i in 0..x {
+            for j in 0..y{
+                self.data[i][j] += &m.data[i][j];
+            }
+        }
+    }
+
+    pub fn sub(&mut self, m: &Matrix<K>){
+        let m_shape = m.shape();
+        if m_shape != self.shape(){
+            panic!("Matrices are not with the same size")
+        }
+
+        let x = m_shape.0;
+        let y = m_shape.1;
+
+        for i in 0..x {
+            for j in 0..y{
+                self.data[i][j] -= &m.data[i][j];
+            }
+        }
+    }
+
+    pub fn scl(&mut self, a: K){
+        let shape = self.shape();
+
+        let x = shape.0;
+        let y = shape.1;
+
+        for i in 0..x {
+            for j in 0..y{
+                self.data[i][j] *= &a;
+            }
+        }
+    }
+}
