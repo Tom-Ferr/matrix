@@ -408,6 +408,59 @@ where K: Clone,
     }
 }
 
+impl<K> Matrix::<K> 
+where K: Clone + 
+for<'a> std::ops::AddAssign<&'a K> + 
+for<'a> std::ops::SubAssign<&'a K> +
+for<'a> std::ops::MulAssign<&'a K> +
+for<'a> std::ops::Div<&'a K, Output = K> +
+Default + Copy + std::cmp::PartialEq, 
+{
+    pub fn row_echelon(&self) -> Matrix::<K>{
+        if !self.is_square(){
+            panic!("Matrix is not a square")
+        }
+
+        let mut mat = self.clone();
+        let shape =  self.shape();
+        let sqrt = shape.0;
+        let len = sqrt as isize;
+        let l = len-1;
+        let mut z = vec![K::default();sqrt];
+
+        for i in 0..len{
+            if mat.data[i as usize][i as usize] == K::default(){
+                panic!("Divide by zero!")
+            }
+
+            for j in (i+1)..len{
+                let scaling_factor = mat.data[j as usize][i as usize] / &mat.data[i as usize][i as usize];
+                let mut row = Vector{data: mat.data[i as usize].clone()};
+                row.mul_assign(scaling_factor);
+                let mut next_row = Vector{data: mat.data[j as usize].clone()};
+                next_row.sub_assign(row.clone());
+                mat.data[i as usize] = row.data;
+                mat.data[j as usize] = next_row.data;
+                
+            }
+        }
+
+        // z[l as usize] = mat.data[l as usize][len as usize] / &mat.data[l as usize][l as usize];
+
+        // for k in (-1..=len-2).rev(){
+        //     z[k as usize] = mat.data[k as usize][len as usize];
+        //     for j in (k+1)..len{
+        //         z[k as usize] = z[k as usize] / &mat.data[k as usize][k as usize]
+        //     }
+        // }
+
+        // let v = Vector{data: z};
+        // let ret = v.to_matrix(shape.0, shape.1);
+        // ret.unwrap()
+        mat
+    }
+}
+
 pub fn cross_product<K>(u: &Vector::<K>, v: &Vector::<K>) -> Vector::<K>
 where K: Clone + 
 for<'a> std::ops::Mul<&'a K, Output = K> +
