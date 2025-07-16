@@ -465,6 +465,166 @@ Default + Copy + std::cmp::PartialEq + std::ops::Neg<Output = K> + std::cmp::Par
         }
         mat
     }
+
+    pub fn determinant(&self) -> K {
+
+        let mut mat = self.clone();
+        let shape = self.shape();
+        let n_rows = self.shape().0;
+        let n_columns = self.shape().1;
+        let mut pivot = 0;
+        let mut divisors: Vec<K> = vec!();
+
+        'main: for x in 0..n_rows{
+            if n_columns <= pivot {
+                break;
+            }
+            let mut i = x;
+            while mat.data[i][pivot] == K::default(){
+                i += 1;
+                if i == n_rows{
+                    i = x;
+                    pivot += 1;
+                    if n_columns == pivot {
+                        break 'main;
+                    }
+                }
+
+            }
+            let tmp = mat.data[i][x].clone();
+            mat.data[i][x] = mat.data[x][i].clone();
+            mat.data[x][i] = tmp;
+
+            let mut divisor = mat.data[x][pivot].clone();
+            
+            if divisor != K::default(){
+                for y in 0..n_columns{
+                    mat.data[x][y] = mat.data[x][y] / &divisor;
+                }
+                divisors.push(divisor);
+            }
+            for i in 0..n_rows{
+                if i != x{
+                    let hold = mat.data[i][pivot];
+                    for j in 0..n_columns{
+                        mat.data[i][j] = mat.data[i][j] - &(hold * &mat.data[x][j]);
+                    }
+                }
+            }
+            pivot +=1;
+        }
+
+        let mut ret = mat.data[0][0] * &mat.data[1][1];
+        for i in 2..shape.0{
+            ret *= &mat.data[i][i];
+        }
+        for i in 0..divisors.len(){
+            ret = ret * &divisors[i];
+        }
+        ret
+    }
+
+    pub fn inverse(&self) -> Result<Matrix::<K>, ()>{
+        if !self.is_square() {
+            panic!("Matrix is not a square")
+        }
+
+        let mut aug = self.clone();
+        aug.concat(self.indentity());
+
+        let mut result = aug.row_echelon();
+
+        let ret = result.extract(self.shape());
+
+        Ok(ret)
+    }
+
+    pub fn rank(&self) -> usize{
+        let echelon = self.row_echelon();
+
+        let mut ret: usize = 0;
+
+        let dimension: usize;
+
+        let shape = self.shape();
+
+        if shape.0 < shape.1{
+            dimension = shape.0;
+        }
+        else{
+            dimension = shape.1;
+        }
+
+        for i in 0..dimension{
+            if echelon.data[i][i] != K::default(){
+                ret += 1;
+            }
+        }
+        ret
+    }
+}
+
+impl<K: std::clone::Clone + Default> Matrix::<K>
+where K:
+for<'a> std::ops::Div<&'a K, Output = K>, {
+    pub fn concat(&mut self, other: Matrix<K>){
+        if self.shape().0 != other.shape().0{
+            panic!("Attempt to concatenate matrices with different size of rows");
+        }
+        for i in 0..self.shape().0 {
+            for j in 0..other.shape().1{
+                self.data[i].push(other.data[i][j].clone());
+            }
+        }
+    }
+
+    pub fn extract(&self, target: (usize, usize)) -> Matrix<K> {
+        let mut data: Vec<Vec<K>> = vec!();
+
+        if self.shape().0 != target.0{
+            panic!("Attempt to split matrices with different size of rows");
+        }
+        let target_begin = self.shape().1 - target.1;
+        for i in 0..self.shape().0 {
+            let mut row: Vec<K> = vec!();
+            for j in target_begin..self.shape().1{
+                row.push(self.data[i][j].clone());
+            }
+            data.push(row);
+        }
+        Matrix{
+            data: data
+        }
+    }
+
+    pub fn indentity(&self) -> Matrix<K>{
+        if !self.is_square() {
+            panic!("Matrix is not a square")
+        }
+
+        let shape = self.shape();
+        let rows = shape.0;
+        let columns = shape.1;
+        let zero: K = K::default();
+
+        let mut data: Vec<Vec<K>> = vec!();
+        for i in 0..rows{
+            let mut row: Vec<K> = vec!();
+            for j in 0..columns{
+                if i == j{
+                    row.push(self.data[i][j].clone() / &self.data[i][j]);
+                }
+                else{
+                    row.push(K::default());
+                }
+            }
+            data.push(row);
+        }
+
+        Matrix{
+            data: data
+        }
+    }
 }
 
 pub fn cross_product<K>(u: &Vector::<K>, v: &Vector::<K>) -> Vector::<K>
