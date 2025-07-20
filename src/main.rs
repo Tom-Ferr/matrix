@@ -6,17 +6,109 @@ use funcs::*;
 use std::env;
 
 fn ex_00() {
-    let mut v: Matrix<u32> = Matrix::from([[0,1], [2, 3]]);
-    let u: Matrix<u32> = Matrix::from([[0,1], [2, 3]]);
+    /*
+        Addition
+    */
 
+    //Vector
+    let tests: Vec<(Vec<i32>, Vec<i32>)> = vec![
+        (vec![5,7], vec![2,3]),
+        (vec![1,2,3,4], vec![5,6,7,8]),
+    ];
+    println!("Vector Addition:");
+    for (a,b) in tests{
 
-    v.add(&u);
+        let mut u: Vector<i32> = Vector::from(&a);
+        let v: Vector<i32> = Vector::from(&b);
+        
+        u.add(&v);
+        println!("{:?}+{:?} = {}",a, b, u);
+    }
+    println!("");
 
-    println!("{}", v);
+    //Matrix
+    let tests: Vec<(Vec<Vec<i32>>, Vec<Vec<i32>>)> = vec![
+        (vec![vec![1,2], vec![3,4]], vec![vec![7,4], vec![-2,2]]),
+    ];
+    println!("Matrix Addition:");
+    for (a,b) in tests{
 
-    // if let Some(v) = v.to_matrix(2,2){
-    //     println!("{}", v);
-    // }
+        let mut u: Matrix<i32> = Matrix::from(&a);
+        let v: Matrix<i32> = Matrix::from(&b);
+        
+        u.add(&v);
+        println!("{:?} + {:?} = {}",a, b, u);
+    }
+    println!("");
+
+    /*
+        Subtraction
+    */
+
+    //Vector
+    let tests: Vec<(Vec<i32>, Vec<i32>)> = vec![
+        (vec![5,7], vec![2,3]),
+        (vec![1,2,3,4], vec![5,6,7,8]),
+    ];
+    println!("Vector Subtraction:");
+    for (a,b) in tests{
+
+        let mut u: Vector<i32> = Vector::from(&a);
+        let v: Vector<i32> = Vector::from(&b);
+        
+        u.sub(&v);
+        println!("{:?} - {:?} = {}",a, b, u);
+    }
+    println!("");
+
+    //Matrix
+    let tests: Vec<(Vec<Vec<i32>>, Vec<Vec<i32>>)> = vec![
+        (vec![vec![1,2], vec![3,4]], vec![vec![7,4], vec![-2,2]]),
+    ];
+    println!("Matrix Subtraction:");
+    for (a,b) in tests{
+
+        let mut u: Matrix<i32> = Matrix::from(&a);
+        let v: Matrix<i32> = Matrix::from(&b);
+        
+        u.sub(&v);
+        println!("{:?} - {:?} = {}",a, b, u);
+    }
+    println!("");
+
+    /*
+        Scalar multiplication
+    */
+
+    //Vector
+    let tests: Vec<(Vec<f32>, f32)> = vec![
+        (vec![5.,7.], 2.),
+        (vec![1.,2.,3.,4.], 2.),
+    ];
+    println!("Vector Scalar multiplication:");
+    for (a,b) in tests{
+
+        let mut u: Vector<f32> = Vector::from(&a);
+        
+        u.scl(b);
+        println!("{:?} * {:?} = {}",a, b, u);
+    }
+    println!("");
+
+    //Matrix
+    let tests: Vec<(Vec<Vec<f32>>, f32)> = vec![
+        (vec![vec![1.,2.], vec![3.,4.]], 2.0),
+    ];
+    println!("Matrix Scalar multiplication:");
+    for (a,b) in tests{
+
+        let mut u: Matrix<f32> = Matrix::from(&a);
+        
+        u.scl(b);
+        println!("{:?} * {:?} = {}",a, b, u);
+    }
+    println!("");
+    
 }
 
 fn ex_01() {
@@ -26,324 +118,176 @@ fn ex_01() {
 
     let v1 = Vector::from([1., 2., 3.]);
     let v2 = Vector::from([0., 10., -100.]);
+
     println!("{}", linear_combination::<f32>(&[e1, e2, e3], &[10., -2., 0.5]));
+    println!("{}", linear_combination::<f32>(&[v1, v2], &[10., -2.]));
 }
 
 fn ex_02() {
-    let e1 = Vector::from([1., 0., 0.]);
-    let e2 = Vector::from([0., 1., 0.]);
-    let e3 = Vector::from([0., 0., 1.]);
-
-    let v1 = Vector::from([1., 2., 3.]);
-    let v2 = Vector::from([0., 10., -100.]);
-    println!("{}", linear_combination::<f32>(&[e1, e2, e3], &[10., -2., 0.5]));
+    println!("{}", lerp(0., 1., 0.));
+    println!("{}", lerp(0., 1., 1.));
+    println!("{}", lerp(0., 1., 0.5));
     println!("{}", lerp(21., 42., 0.3));
+
     println!("{}", lerp(Vector::from([2., 1.]), Vector::from([4., 2.]), 0.3));
-    println!("{}", lerp(Matrix::from([[2., 1.], [3., 4.]]), Matrix::from([[20.,10.], [30., 40.]]), 0.5))
+    println!("{}", lerp(Matrix::from([[2., 1.], [3., 4.]]), Matrix::from([[20.,10.], [30., 40.]]), 0.5));
 }
 
 fn ex_03() {
-    let mut u = Vector::from([0., 0.]);
-    let v = Vector::from([1., 1.]);
-    println!("{}", u.dot(v));
+    let tests: Vec<(Vec<i32>, Vec<i32>)> = vec![
+        (vec![0,0], vec![1,1]),
+        (vec![1,1], vec![1,1]),
+        (vec![-1,6], vec![3,2]),
+    ];
+    println!("Vector Dot Product:");
+    for (a,b) in tests{
 
-    let mut u = Vector::from([1., 1.]);
-    let v = Vector::from([1., 1.]);
-    println!("{}", u.dot(v));
-
-    let mut u = Vector::from([-1., 6.]);
-    let v = Vector::from([3., 2.]);
-    println!("{}", u.dot(v));
+        let u: Vector<i32> = Vector::from(&a);
+        let v: Vector<i32> = Vector::from(&b);
+        
+        let r = u.dot(v);
+        println!("{:?} . {:?} = {}",a, b, r);
+    }
 }
 
 fn ex_04() {
-    let u = Vector::from([0., 0., 0.]);
-    println!("{}, {}, {}", u.norm_1(), u.norm(), u.norm_inf());
-    // 0.0, 0.0, 0.0
-    let u = Vector::from([1., 2., 3.]);
-    println!("{}, {}, {}", u.norm_1(), u.norm(), u.norm_inf());
-    // 6.0, 3.74165738, 3.0
-    let u = Vector::from([-1., -2.]);
-    println!("{}, {}, {}", u.norm_1(), u.norm(), u.norm_inf());
-    // 3.0, 2.236067977, 2.0
+    let tests: Vec<Vec<f64>> = vec![
+        vec![0.,0.,0.],
+        vec![1.,2., 3.],
+        vec![-1.,-2.],
+    ];
+    for v in tests{
+        let u = Vector::from(&v);
+        println!("{}, {}, {}", u.norm_1(), u.norm(), u.norm_inf());
+    }
 }
 
 fn ex_05() {
-    let u = Vector::from([1., 0.]);
-    let v = Vector::from([1., 0.]);
-    println!("{}", angle_cos(&u, &v));
-    // 1.0
-    let u = Vector::from([1., 0.]);
-    let v = Vector::from([0., 1.]);
-    println!("{}", angle_cos(&u, &v));
-    // 0.0
-    let u = Vector::from([-1., 1.]);
-    let v = Vector::from([ 1., -1.]);
-    println!("{}", angle_cos(&u, &v));
-    // -1.0
-    let u = Vector::from([2., 1.]);
-    let v = Vector::from([4., 2.]);
-    println!("{}", angle_cos(&u, &v));
-    // 1.0
-    let u = Vector::from([1., 2., 3.]);
-    let v = Vector::from([4., 5., 6.]);
-    println!("{}", angle_cos(&u, &v));
-    // 0.974631846
+    let tests: Vec<(Vec<f32>, Vec<f32>)> = vec![
+        (vec![1., 0.], vec![1., 0.]),
+        (vec![1., 0.], vec![0., 1.]),
+        (vec![-1., 1.], vec![1., -1.]),
+        (vec![2., 1.], vec![4., 2.]),
+        (vec![1., 2., 3.], vec![4., 5., 6.]),
+    ];
+    for (a,b) in tests{
+        let u = Vector::from(&a);
+        let v = Vector::from(&b);
+        println!("{}", angle_cos(&u, &v));
+    }
 }
 
 fn ex_06() {
-    let u = Vector::from([0., 0., 1.]);
-    let v = Vector::from([1., 0., 0.]);
-    println!("{}", cross_product(&u, &v));
-    // [0.]
-    // [1.]
-    // [0.]
-    let u = Vector::from([1., 2., 3.]);
-    let v = Vector::from([4., 5., 6.]);
-    println!("{}", cross_product(&u, &v));
-    // [-3.]
-    // [6.]
-    // [-3.]
-    let u = Vector::from([4., 2., -3.]);
-    let v = Vector::from([-2., -5., 16.]);
-    println!("{}", cross_product(&u, &v));
-    // [17.]
-    // [-58.]
-    // [-16.]
+    let tests: Vec<(Vec<f32>, Vec<f32>)> = vec![
+        (vec![0., 0., 1.], vec![1., 0., 0.]),
+        (vec![1., 2., 3.], vec![4., 5., 6.]),
+        (vec![4., 2., -3.], vec![-2., -5., 16.]),
+    ];
+    for (a,b) in tests{
+        let u = Vector::from(&a);
+        let v = Vector::from(&b);
+        println!("{:?} x {:?} = {}", a, b, cross_product(&u, &v));
+    }
 }
 
 fn ex_07() {
-    let u = Matrix::from([
-    [1., 0.],
-    [0., 1.],
-    ]);
-    let v = Vector::from([4., 2.]);
-    println!("{}", u.mul_vec(&v));
-    // [4.]
-    // [2.]
-    let u = Matrix::from([
-    [2., 0.],
-    [0., 2.],
-    ]);
-    let v = Vector::from([4., 2.]);
-    println!("{}", u.mul_vec(&v));
-    // [8.]
-    // [4.]
-    let u = Matrix::from([
-    [2., -2.],
-    [-2., 2.],
-    ]);
-    let v = Vector::from([4., 2.]);
-    println!("{}", u.mul_vec(&v));
-    // [4.]
-    // [-4.]
 
+    let tests: Vec<(Vec<Vec<f32>>, Vec<f32>)> = vec![
+        (vec![vec![1.,0.], vec![0.,1.]], vec![4., 2.]),
+        (vec![vec![2.,0.], vec![0.,2.]], vec![4., 2.]),
+        (vec![vec![2.,-2.], vec![-2.,2.]], vec![4., 2.]),
+    ];
+    for (a,b) in tests{
+        let u = Matrix::from(&a);
+        let v = Vector::from(&b);
+        println!("{}", u.mul_vec(&v));
+    }
 
+    println!("");
+    let tests: Vec<(Vec<Vec<f32>>, Vec<Vec<f32>>)> = vec![
+        (vec![vec![1.,0.], vec![0.,1.]], vec![vec![1.,0.], vec![0.,1.]]),
+        (vec![vec![1.,0.], vec![0.,1.]], vec![vec![2.,1.], vec![4.,2.]]),
+        (vec![vec![3.,-5.], vec![6.,8.]], vec![vec![2.,1.], vec![4.,2.]]),
+    ];
+    for (a,b) in tests{
+        let u = Matrix::from(&a);
+        let v = Matrix::from(&b);
+        println!("{}", u.mul_mat(&v));
+    }
 
-
-    let u = Matrix::from([
-    [1., 0.],
-    [0., 1.],
-    ]);
-    let v = Matrix::from([
-    [1., 0.],
-    [0., 1.],
-    ]);
-
-    println!("{}", u.mul_mat(&v));
-    // [1., 0.]
-    // [0., 1.]
-    let u = Matrix::from([
-    [1., 0.],
-    [0., 1.],
-    ]);
-    let v = Matrix::from([
-    [2., 1.],
-    [4., 2.],
-    ]);
-    println!("{}", u.mul_mat(&v));
-    // [2., 1.]
-    // [4., 2.]
-    let u = Matrix::from([
-    [3., -5.],
-    [6., 8.],
-    ]);
-    let v = Matrix::from([
-    [2., 1.],
-    [4., 2.],
-    ]);
-    println!("{}", u.mul_mat(&v));
-    // [-14., -7.]
-    // [44., 22.]
 }
 
 fn ex_08() {
-    let u = Matrix::from([
-    [1., 0.],
-    [0., 1.],
-    ]);
-    println!("{}", u.trace());
-    // 2.0
-    let u = Matrix::from([
-    [2., -5., 0.],
-    [4., 3., 7.],
-    [-2., 3., 4.],
-    ]);
-    println!("{}", u.trace());
-    // 9.0
-    let u = Matrix::from([
-    [-2., -8., 4.],
-    [1., -23., 4.],
-    [0., 6., 4.],
-    ]);
-    println!("{}", u.trace());
-    // -21.0
+    let tests: Vec<Vec<Vec<f32>>> = vec![
+        vec![vec![1.,0.], vec![0.,1.]],
+        vec![vec![2.,-5.,0.], vec![4.,3.,7.], vec![-2.,3.,4.]],
+        vec![vec![-2.,-8.,4.], vec![1.,-23.,4.], vec![0.,6.,4.]],
+        ];
+    for m in tests{
+        let u = Matrix::from(&m);
+        println!("{}", u.trace());
+    }
 }
 
 fn ex_09(){
-    let u = Matrix::from([
-    [1., 0.],
-    [0., 1.],
-    ]);
-    println!("{}", u.transpose());
-    let u = Matrix::from([
-    [2., -5., 0.],
-    [4., 3., 7.],
-    [-2., 3., 4.],
-    ]);
-    println!("{}", u.transpose());
-    let u = Matrix::from([
-    [-2., -8., 4.],
-    [1., -23., 4.],
-    [0., 6., 4.],
-    ]);
-    println!("{}", u.transpose());
-
-    let u = Matrix::from([
-    [1., 2., 3.],
-    [4., 5., 6.],
-    ]);
-    println!("{}", u.transpose());
+    let tests: Vec<Vec<Vec<f32>>> = vec![
+        vec![vec![1.,0.], vec![0.,1.]],
+        vec![vec![2.,-5.,0.], vec![4.,3.,7.], vec![-2.,3.,4.]],
+        vec![vec![-2.,-8.,4.], vec![1.,-23.,4.], vec![0.,6.,4.]],
+    ];
+    for m in tests{
+        let u = Matrix::from(&m);
+        println!("{}", u.transpose());
+    }
 }
 
 fn ex_10(){
-    let u = Matrix::from([
-    [1., 0., 0.],
-    [0., 1., 0.],
-    [0., 0., 1.],
-    ]);
-    println!("{}", u.row_echelon());
-    // [1.0, 0.0, 0.0]
-    // [0.0, 1.0, 0.0]
-    // [0.0, 0.0, 1.0]
-    let u = Matrix::from([
-    [1., 2.],
-    [3., 4.],
-    ]);
-    println!("{}", u.row_echelon());
-    // [1.0, 0.0]
-    // [0.0, 1.0]
-    let u = Matrix::from([
-    [1., 2.],
-    [2., 4.],
-    ]);
-    println!("{}", u.row_echelon());
-    // [1.0, 2.0]
-    // [0.0, 0.0]
-    let u = Matrix::from([
-    [8., 5., -2., 4., 28.],
-    [4., 2.5, 20., 4., -4.],
-    [8., 5., 1., 4., 17.],
-    ]);
-    println!("{}", u.row_echelon());
-    // [1.0, 0.625, 0.0, 0.0, -12.1666667]
-    // [0.0, 0.0, 1.0, 0.0, -3.6666667]
-    // [0.0, 0.0, 0.0, 1.0, 29.5 ]
+    let tests: Vec<Vec<Vec<f32>>> = vec![
+        vec![vec![1., 0.,0.], vec![0., 1., 0.], vec![0., 0., 1.]],
+        vec![vec![1.,2.], vec![3.,4.]],
+        vec![vec![1.,2.], vec![2.,4.]],
+        vec![vec![8., 5., -2., 4., 28.], vec![4., 2.5, 20., 4., -4.], vec![8., 5., 1., 4., 17.]],
+    ];
+    for m in tests{
+        let u = Matrix::from(&m);
+        println!("{}", u.row_echelon());
+    }
 }
 
 fn ex_11(){
-    let u = Matrix::from([
-        [ 1., -1.],
-        [-1., 1.],
-    ]);
-    println!("{}", u.determinant());
-    // 0.0
-    let u = Matrix::from([
-        [2., 0., 0.],
-        [0., 2., 0.],
-        [0., 0., 2.],
-    ]);
-    println!("{}", u.determinant());
-    // 8.0
-    let u = Matrix::from([
-        [8., 5., -2.],
-        [4., 7., 20.],
-        [7., 6., 1.],
-        ]);
-    println!("{}", u.determinant());
-    // -174.0
-    let u = Matrix::from([
-        [ 8., 5., -2., 4.],
-        [ 4., 2.5, 20., 4.],
-        [ 8., 5., 1., 4.],
-        [28., -4., 17., 1.],
-        ]);
-    println!("{}", u.determinant());
-    // 1032
+    let tests: Vec<Vec<Vec<f32>>> = vec![
+        vec![vec![1.,-1.], vec![-1.,1.]],
+        vec![vec![2.,0.,0.], vec![0.,2.,0.], vec![0.,0.,2.]],
+        vec![vec![8.,5.,-2.], vec![4.,7.,20.], vec![7.,6.,1.]],
+        vec![vec![8.,5.,-2., 4.], vec![ 4., 2.5, 20., 4.], vec![ 8., 5., 1., 4.], vec![28., -4., 17., 1.]],
+    ];
+    for m in tests{
+        let u = Matrix::from(&m);
+        println!("{}", u.determinant());
+    }
 }
 fn ex_12(){
-    let u = Matrix::from([
-    [1., 0., 0.],
-    [0., 1., 0.],
-    [0., 0., 1.],
-    ]);
-    println!("{}", u.inverse().unwrap());
-    // [1.0, 0.0, 0.0]
-    // [0.0, 1.0, 0.0]
-    // [0.0, 0.0, 1.0]
-    let u = Matrix::from([
-    [2., 0., 0.],
-    [0., 2., 0.],
-    [0., 0., 2.],
-    ]);
-    println!("{}", u.inverse().unwrap());
-    // [0.5, 0.0, 0.0]
-    // [0.0, 0.5, 0.0]
-    // [0.0, 0.0, 0.5]
-    let u = Matrix::from([
-    [8., 5., -2.],
-    [4., 7., 20.],
-    [7., 6., 1.],
-    ]);
-    println!("{}", u.inverse().unwrap());
-    // [0.649425287, 0.097701149, -0.655172414]
-    // [-0.781609195, -0.126436782, 0.965517241]
-    // [0.143678161, 0.074712644, -0.206896552]
+    let tests: Vec<Vec<Vec<f32>>> = vec![
+        vec![vec![1.,0.,0.], vec![0.,1.,0.], vec![0.,0.,1.]],
+        vec![vec![2.,0.,0.], vec![0.,2.,0.], vec![0.,0.,2.]],
+        vec![vec![8.,5.,-2.], vec![4.,7.,20.], vec![7.,6.,1.]],
+    ];
+    for m in tests{
+        let u = Matrix::from(&m);
+        println!("{}", u.inverse().unwrap());
+    }
 }
 
 fn ex_13(){
-    let u = Matrix::from([
-[1., 0., 0.],
-[0., 1., 0.],
-[0., 0., 1.],
-]);
-println!("{}", u.rank());
-// 3
-let u = Matrix::from([
-[ 1., 2., 0., 0.],
-[ 2., 4., 0., 0.],
-[-1., 2., 1., 1.],
-]);
-println!("{}", u.rank());
-// 2
-let u = Matrix::from([
-[ 8., 5., -2.],
-[ 4., 7., 20.],
-[ 7., 6., 1.],
-[21., 18., 7.],
-]);
-println!("{}", u.rank());
-// 3
+    let tests: Vec<Vec<Vec<f32>>> = vec![
+        vec![vec![1.,0.,0.], vec![0.,1.,0.], vec![0.,0.,1.]],
+        vec![vec![1., 2.,0.,0.], vec![2., 4., 0., 0.], vec![-1., 2., 1., 1.]],
+        vec![vec![8.,5.,-2.], vec![4.,7.,20.], vec![7.,6.,1.], vec![21., 18.,7.]]
+    ];
+    for m in tests{
+        let u = Matrix::from(&m);
+        println!("{}", u.rank());
+    }
 }
 
 fn main() {
