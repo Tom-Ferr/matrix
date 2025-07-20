@@ -1,5 +1,5 @@
 use crate::structs::*;
-use std::ops::{AddAssign, MulAssign, SubAssign, Mul};
+use std::ops::{AddAssign, MulAssign};
 
 pub fn linear_combination<K>(u: &[Vector<K>], coefs: &[K]) -> Vector<K>
 where K: Clone + 

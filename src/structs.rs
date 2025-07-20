@@ -7,6 +7,7 @@ pub struct Vector<K> {
     data: Vec::<K>,
 }
 
+#[allow(dead_code)]
 impl <K: std::clone::Clone> Vector<K>{
     fn new() -> Self{
         Self {
@@ -15,10 +16,18 @@ impl <K: std::clone::Clone> Vector<K>{
     }
 }
 
-impl<K: std::clone::Clone, const N: usize> From<[K; N]> for Vector<K>{
+impl <K: std::clone::Clone, const N: usize> From<[K; N]> for Vector<K>{
     fn from(origin: [K; N]) -> Vector<K>{
         Self{
             data: Vec::from(origin),
+        }
+    }
+}
+
+impl <K: std::clone::Clone> From<&Vec<K>> for Vector<K>{
+    fn from(origin: &Vec<K>) -> Vector<K>{
+        Self{
+            data: origin.clone(),
         }
     }
 }
@@ -34,6 +43,7 @@ impl <K: Clone> Vector<K> {
         self.data.len()
     }
 
+    #[allow(dead_code)]
     pub fn to_matrix(&self, x: usize, y: usize) -> Option<Matrix<K>>{   
         let len = self.size();
         
@@ -94,7 +104,7 @@ for<'a> std::ops::MulAssign<&'a K> +,
 }
 
 impl<K> Vector<K>
-where K: Clone + Default + Into<f32> +
+where K: Clone + Default +
 for<'a> std::ops::AddAssign<&'a K> +
 for<'a> std::ops::Mul<&'a K, Output = K>,
 {
@@ -113,7 +123,7 @@ for<'a> std::ops::Mul<&'a K, Output = K>,
 }
 
 impl<K> Vector<K>
-where K: Clone + Default + Into<f32> +
+where K: Clone + Default +
 for<'a> std::ops::AddAssign<&'a K> +
 for<'a> std::ops::Mul<&'a K, Output = K> + 
 std::ops::Neg<Output = K> +
@@ -134,7 +144,7 @@ std::cmp::PartialOrd
     }
 
     pub fn norm(&self) -> K{
-        let mut ret = self.dot(self.clone());
+        let ret = self.dot(self.clone());
         ret.pow(0.5)
     }
 
@@ -211,6 +221,14 @@ impl<K: std::clone::Clone, const X: usize, const Y: usize> From<[[K; Y]; X]> for
     }
 }
 
+impl<K: std::clone::Clone> From<&Vec<Vec<K>>> for Matrix<K>{
+    fn from(origin: &Vec<Vec<K>>) -> Matrix<K>{
+        Self{
+            data: origin.clone(),
+        }
+    }
+}
+
 impl <K: std::fmt::Debug> Display for Matrix<K>{
     fn fmt(&self, f: &mut Formatter<'_>) -> Result<(), std::fmt::Error> {
         write!(f, "{:?}", self.data)
@@ -230,6 +248,7 @@ impl <K: std::clone::Clone> Matrix<K> {
         x == y
     }
 
+    #[allow(dead_code)]
     pub fn to_vector(&self) -> Vector<K>{
         let mut v: Vec<K> = vec!();
         for x in &self.data{
@@ -416,14 +435,15 @@ for<'a> std::ops::MulAssign<&'a K> +
 for<'a> std::ops::Div<&'a K, Output = K> +
 for<'a> std::ops::Mul<&'a K, Output = K> +
 for<'a> std::ops::Sub<&'a K, Output = K> +
-Default + Copy + std::cmp::PartialEq + std::ops::Neg<Output = K> + std::cmp::PartialOrd,
+Default + Copy + std::cmp::PartialEq + std::ops::Neg<Output = K> + std::cmp::PartialOrd
++ num_traits::One
 {
     pub fn row_echelon(&self) -> Matrix::<K>{
 
         let mut mat = self.clone();
         let shape = self.shape();
-        let n_rows = self.shape().0;
-        let n_columns = self.shape().1;
+        let n_rows = shape.0;
+        let n_columns = shape.1;
         let mut pivot = 0;
 
         for x in 0..n_rows{
@@ -442,11 +462,11 @@ Default + Copy + std::cmp::PartialEq + std::ops::Neg<Output = K> + std::cmp::Par
                 }
 
             }
-            let tmp = mat.data[i][x].clone();
-            mat.data[i][x] = mat.data[x][i].clone();
-            mat.data[x][i] = tmp;
+            let tmp = mat.data[i].clone();
+            mat.data[i] = mat.data[x].clone();
+            mat.data[x] = tmp;
 
-            let mut divisor = mat.data[x][pivot].clone();
+            let divisor = mat.data[x][pivot].clone();
 
             if divisor != K::default(){
                 for y in 0..n_columns{
@@ -470,8 +490,8 @@ Default + Copy + std::cmp::PartialEq + std::ops::Neg<Output = K> + std::cmp::Par
 
         let mut mat = self.clone();
         let shape = self.shape();
-        let n_rows = self.shape().0;
-        let n_columns = self.shape().1;
+        let n_rows = shape.0;
+        let n_columns = shape.1;
         let mut pivot = 0;
         let mut divisors: Vec<K> = vec!();
 
@@ -495,7 +515,7 @@ Default + Copy + std::cmp::PartialEq + std::ops::Neg<Output = K> + std::cmp::Par
             mat.data[i][x] = mat.data[x][i].clone();
             mat.data[x][i] = tmp;
 
-            let mut divisor = mat.data[x][pivot].clone();
+            let divisor = mat.data[x][pivot].clone();
             
             if divisor != K::default(){
                 for y in 0..n_columns{
@@ -532,7 +552,7 @@ Default + Copy + std::cmp::PartialEq + std::ops::Neg<Output = K> + std::cmp::Par
         let mut aug = self.clone();
         aug.concat(self.indentity());
 
-        let mut result = aug.row_echelon();
+        let result = aug.row_echelon();
 
         let ret = result.extract(self.shape());
 
@@ -566,7 +586,9 @@ Default + Copy + std::cmp::PartialEq + std::ops::Neg<Output = K> + std::cmp::Par
 
 impl<K: std::clone::Clone + Default> Matrix::<K>
 where K:
-for<'a> std::ops::Div<&'a K, Output = K>, {
+for<'a> std::ops::Div<&'a K, Output = K> 
++ num_traits::One,
+{
     pub fn concat(&mut self, other: Matrix<K>){
         if self.shape().0 != other.shape().0{
             panic!("Attempt to concatenate matrices with different size of rows");
@@ -605,14 +627,13 @@ for<'a> std::ops::Div<&'a K, Output = K>, {
         let shape = self.shape();
         let rows = shape.0;
         let columns = shape.1;
-        let zero: K = K::default();
 
         let mut data: Vec<Vec<K>> = vec!();
         for i in 0..rows{
             let mut row: Vec<K> = vec!();
             for j in 0..columns{
                 if i == j{
-                    row.push(self.data[i][j].clone() / &self.data[i][j]);
+                    row.push(K::one());
                 }
                 else{
                     row.push(K::default());
