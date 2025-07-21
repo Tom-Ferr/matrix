@@ -654,6 +654,9 @@ for<'a> std::ops::Mul<&'a K, Output = K> +
 for<'a> std::ops::Sub<&'a K, Output = K> +
 Default,
 {
+        if u.size() != 3 || v.size() != 3{
+            panic!("Vector is not in 3D")
+        }
         let mut w: Vector<K> = Vector::from([K::default(),K::default(),K::default()]);
         let x_0: K = u.data[1].clone() * &v.data[2];
         let x_1: K = u.data[2].clone() * &v.data[1];
